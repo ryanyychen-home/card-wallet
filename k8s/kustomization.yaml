@@ -3,7 +3,7 @@ kind: Kustomization
 namespace: card-wallet
 images:
   - name: ghcr.io/ryanyychen-home/card-wallet
-    newTag: a81caf6b10a95e047cab072716cb7e59ce6e3038
+    newTag: 5e58faf05cc266ef7e7de67e6e344b88f1c683b7
 resources:
   - namespace.yaml
   - storage.yaml
