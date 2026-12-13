@@ -26,8 +26,8 @@
         form.requestSubmit();
       }
     });
-    form.querySelector('[name="expires_on"]').addEventListener('change', () => form.requestSubmit());
-    if (usedOn) usedOn.addEventListener('change', () => form.requestSubmit());
+    window.cardWalletDateCommit(expiry, () => form.requestSubmit());
+    if (usedOn) window.cardWalletDateCommit(usedOn, () => form.requestSubmit());
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (saving || !form.reportValidity()) return;

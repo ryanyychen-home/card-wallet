@@ -11,8 +11,10 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header>
-    <a class="brand" href="{% url 'wallet:dashboard' %}"><span class="brand-icon" aria-hidden="true">▰</span> Card Wallet</a>
-    {% if user.is_authenticated %}
+    <a class="brand" href="{% if preview_mode %}{% url 'wallet:preview' %}{% else %}{% url 'wallet:dashboard' %}{% endif %}"><span class="brand-icon" aria-hidden="true">▰</span> Card Wallet</a>
+    {% if preview_mode %}
+      <nav aria-label="Preview navigation"><a href="{% url 'wallet:preview' %}?tab=wallet">Wallet</a><a href="{% url 'wallet:preview' %}?tab=transactions">Transactions</a><a href="{% url 'wallet:preview' %}?tab=benefits">Benefits</a><a href="{% url 'wallet:preview' %}?tab=statements">Statements</a><span class="username">Demo</span><a href="{% url 'login' %}">Sign In</a></nav>
+    {% elif user.is_authenticated %}
       <nav aria-label="Account">
         <a href="{% url 'wallet:dashboard' %}">Wallet</a>
         <a href="{% url 'wallet:transactions' %}">Transactions</a>

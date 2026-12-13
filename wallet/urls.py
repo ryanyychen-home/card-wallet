@@ -6,6 +6,7 @@ from . import benefit_views
 
 app_name = "wallet"
 urlpatterns = [
+    path("cards/<int:pk>/choice-category/", benefit_views.choice_category, name="choice_category"),
     path("benefits/", benefit_views.benefits, name="benefits"),
     path("cards/<int:pk>/credits/<slug:credit_key>/", benefit_views.credit_balance, name="credit_balance"),
     path("transactions/", views.transactions, name="transactions"),

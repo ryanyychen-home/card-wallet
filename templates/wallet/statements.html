@@ -30,5 +30,6 @@
 <section class="panel empty-state"><h3>Your history starts here.</h3><p class="muted">Upload a PDF, review its transactions, and save the records to your wallet.</p><a class="button secondary" href="{% url 'wallet:statement_upload' %}">Upload your first statement</a></section>
 {% endif %}
 {% endif %}
+<script src="{% static 'date-commit.js' %}" defer></script>
 <script src="{% static 'transaction-filters.js' %}" defer></script>
 {% endblock %}

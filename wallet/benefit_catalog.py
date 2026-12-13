@@ -1,6 +1,7 @@
 """Public issuer terms, reviewed 2026-12-12. No personal benefit balances."""
 import re
 from datetime import date
+from .choice_categories import CUSTOMIZED_CASH_CHOICES, CHOICE_COMPARISON_CATEGORIES, is_customized_cash
 
 REVIEWED_ON = date(2026, 12, 12)
 CSP = "https://creditcards.chase.com/rewards-credit-cards/sapphire/preferred"
@@ -67,4 +68,14 @@ PROFILES = [
 
 
 def profile_for(card):
-    return next((profile for issuer, pattern, profile in PROFILES if card.issuer == issuer and re.search(pattern, card.name, re.I)), None)
+    profile = next((profile for issuer, pattern, profile in PROFILES if card.issuer == issuer and re.search(pattern, card.name, re.I)), None)
+    if profile and is_customized_cash(card):
+        profile = {**profile, "rates": [row for row in profile["rates"] if row[0] != "Your selected choice category"]}
+        selected = getattr(card, "choice_category", "")
+        label = dict(CUSTOMIZED_CASH_CHOICES).get(selected)
+        if label:
+            detail = f"Selected category: {label}. Shares the $2,500 quarterly purchase cap with grocery stores and wholesale clubs; then 1%."
+            profile["rates"] += [(category, "3% cash back", detail) for category in CHOICE_COMPARISON_CATEGORIES[selected]]
+        else:
+            profile["note"] += " Select your current choice category to include its 3% rate in comparisons."
+    return profile

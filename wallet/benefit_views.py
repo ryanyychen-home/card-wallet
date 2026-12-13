@@ -8,7 +8,8 @@ from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
+from .choice_categories import CUSTOMIZED_CASH_CHOICES
 
 from .benefit_catalog import REVIEWED_ON, profile_for
 from .benefit_comparison import compare_categories
@@ -107,7 +108,22 @@ def benefits(request):
         "unverified": unverified, "reviewed_on": REVIEWED_ON,
         "category_comparisons": compare_categories(earning_rows, **valuations.cleaned_data),
         "valuation_form": valuations, "category_search": request.GET.get("category", "")[:100],
+        "choice_cards": [card for card in cards if card.is_customized_cash],
+        "choice_categories": CUSTOMIZED_CASH_CHOICES,
     })
+
+
+@require_POST
+def choice_category(request, pk):
+    card = get_object_or_404(Card, pk=pk, owner=request.user)
+    if not card.is_customized_cash:
+        raise Http404
+    selected = request.POST.get("choice_category", "")
+    if selected and selected not in dict(CUSTOMIZED_CASH_CHOICES):
+        return HttpResponseBadRequest("Choose a listed rewards category.")
+    card.choice_category = selected
+    card.save(update_fields=["choice_category"])
+    return redirect("wallet:benefits")
 
 
 @never_cache

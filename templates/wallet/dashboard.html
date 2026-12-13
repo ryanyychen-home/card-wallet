@@ -21,6 +21,7 @@
         <div><dt>Credit limit</dt><dd>{% if card.credit_limit != None %}${{ card.credit_limit|floatformat:"2g" }}{% else %}Not set{% endif %}</dd></div>
         <div><dt>Opened</dt><dd>{{ card.opened_on|date:"M j, Y"|default:"Not set" }}</dd></div>
         <div><dt>Annual fee</dt><dd>${{ card.annual_fee }}</dd></div>
+        {% if card.is_customized_cash %}<div><dt>3% category</dt><dd>{{ card.get_choice_category_display|default:'Not selected' }}</dd></div>{% endif %}
         <div><dt>Next fee expected</dt><dd>{% if card.annual_fee %}{{ card.next_annual_fee_on|date:"M j, Y"|default:"Awaiting statement" }}{% else %}No annual fee{% endif %}</dd></div>
       </dl>
       <a class="edit-link" href="{% url 'wallet:card_edit' card.pk %}" aria-label="Edit {{ card.name }}">Edit card →</a>

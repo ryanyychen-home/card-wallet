@@ -10,13 +10,14 @@ from .upload_limits import MAX_BATCH_BYTES, MAX_BATCH_FILES
 class CardForm(forms.ModelForm):
     class Meta:
         model = Card
-        fields = ["name", "issuer", "last_four", "network", "credit_limit", "annual_fee", "opened_on", "next_annual_fee_on"]
+        fields = ["name", "issuer", "last_four", "network", "credit_limit", "annual_fee", "opened_on", "next_annual_fee_on", "choice_category"]
         widgets = {
             "opened_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "next_annual_fee_on": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "last_four": forms.TextInput(attrs={"inputmode": "numeric", "maxlength": "4"}),
         }
         help_texts = {
+            "choice_category": "For BofA Customized Cash Rewards only. Record your current BofA selection; this does not change it at the bank.",
             "last_four": "Optional. Never enter a full card number or security code.",
             "network": "Choose the network printed on your card. Leave blank if unknown.",
             "annual_fee": "Annual fee in USD.",

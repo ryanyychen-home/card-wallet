@@ -12,6 +12,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import CardForm
+from .demo import preview_context
 from .models import Card, Transaction, MerchantCategoryRule
 from .spending import CATEGORY_CHOICES, merchant_key, merchant_name, resolved_category, spending_category, spending_summary
 
@@ -20,7 +21,7 @@ from .spending import CATEGORY_CHOICES, merchant_key, merchant_name, resolved_ca
 @never_cache
 @require_http_methods(["GET"])
 def preview(request):
-    return render(request, "wallet/preview.html")
+    return render(request, "wallet/preview.html", preview_context(request.GET))
 
 
 @never_cache

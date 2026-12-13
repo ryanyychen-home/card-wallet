@@ -7,6 +7,7 @@ from django.db import models
 
 from .storage import statement_storage
 from .spending import CATEGORY_CHOICES
+from .choice_categories import CUSTOMIZED_CASH_CHOICES, is_customized_cash
 
 
 class Card(models.Model):
@@ -24,6 +25,7 @@ class Card(models.Model):
     name = models.CharField(max_length=100)
     issuer = models.CharField(max_length=20, choices=Issuer.choices)
     network = models.CharField(max_length=12, choices=Network.choices, blank=True)
+    choice_category = models.CharField("Customized Cash rewards category", max_length=25, choices=CUSTOMIZED_CASH_CHOICES, blank=True)
     last_four = models.CharField(
         "last four digits", max_length=4, blank=True,
         validators=[RegexValidator(r"\A[0-9]{4}\Z", "Enter exactly four digits.")],
@@ -52,6 +54,10 @@ class Card(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_customized_cash(self):
+        return is_customized_cash(self)
 
     @property
     def bank_logo(self):
