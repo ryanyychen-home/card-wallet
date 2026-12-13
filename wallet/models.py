@@ -15,6 +15,7 @@ class Card(models.Model):
         VISA = "visa", "Visa"
         MASTERCARD = "mastercard", "Mastercard"
         DISCOVER = "discover", "Discover"
+        AMEX = "amex", "American Express"
 
     class Issuer(models.TextChoices):
         BOFA = "bofa", "Bank of America"

@@ -75,6 +75,7 @@ dd { margin: 0; text-align: right; }
 .card-identity { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; max-width: 100%; vertical-align: middle; }
 .bank-logo { width: 19px; height: 19px; object-fit: contain; flex: 0 0 19px; }
 .network-logo { width: 29px; height: 19px; object-fit: contain; flex: 0 0 29px; }
+.bank-logo[alt="Discover"], .network-logo[alt="Discover"] { width: 44px; flex-basis: 44px; }
 .card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .card-last-four { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .wallet-card h3 .card-identity { font-size: 14px; }

@@ -16,7 +16,7 @@
 <p class="small muted summary-note">Filters update automatically. Finish typing dates with Enter or by leaving the field. Custom dates replace the month shortcut; both endpoints are included.</p>
 </form>
 {% if candidate %}
-<div class="page-heading summary-note"><div><p class="eyebrow">{{ candidate.issuer }}</p><h2>{{ candidate.name }}</h2><p class="muted">{{ period_start|date:'M j, Y'|default:'No imported dates' }}{% if period_end %} – {{ period_end|date:'M j, Y' }}{% endif %}</p></div><a class="button secondary" href="{{ candidate.source }}" target="_blank" rel="noopener noreferrer">Issuer earning terms ↗</a></div>
+<div class="page-heading summary-note"><div><p class="eyebrow">{{ candidate.issuer }}</p><h2>{% include 'wallet/_card_identity.html' with identity_card=candidate %}</h2>{% if candidate.network_variants %}<p class="small muted">Network varies by card version.</p>{% endif %}<p class="muted">{{ period_start|date:'M j, Y'|default:'No imported dates' }}{% if period_end %} – {{ period_end|date:'M j, Y' }}{% endif %}</p></div><a class="button secondary" href="{{ candidate.source }}" target="_blank" rel="noopener noreferrer">Issuer earning terms ↗</a></div>
 {% if estimate.count %}
 <div class="stats what-if-stats">
 <section class="panel"><p class="eyebrow">ELIGIBLE NET PURCHASES · USD</p><p class="stat">${{ estimate.spend|floatformat:'2g' }}</p></section>

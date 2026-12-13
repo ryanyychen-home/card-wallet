@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from .branding import ISSUER_LOGOS, NETWORK_NAMES, network_logo
 
 REVIEWED_ON = date(2026, 12, 12)
 
@@ -36,6 +37,32 @@ class RewardCard:
     @property
     def cash(self):
         return self.currency == "Cash back"
+
+    @property
+    def bank_logo(self):
+        return ISSUER_LOGOS[self.issuer]
+
+    def get_issuer_display(self):
+        return self.issuer
+
+    @property
+    def network(self):
+        if self.slug == "capital-one-venture-x":
+            return "visa"
+        return {"Chase": "visa", "American Express": "amex", "Citi": "mastercard", "Apple": "mastercard", "Bilt": "mastercard", "Wells Fargo": "visa"}.get(self.issuer, "")
+
+    @property
+    def network_logo(self):
+        return network_logo(self.network)
+
+    def get_network_display(self):
+        return NETWORK_NAMES.get(self.network, "")
+
+    @property
+    def network_variants(self):
+        # Catalog products describe a family; saved cards retain their actual network.
+        networks = ("visa", "mastercard") if self.issuer == "Bank of America" else ("mastercard", "discover") if self.slug == "capital-one-savor" else ("visa", "mastercard", "discover") if self.slug == "capital-one-venture" else ()
+        return [(network_logo(value), NETWORK_NAMES[value]) for value in networks]
 
 
 def card(slug, issuer, name, fee, base, currency, source, rules=(), note=""):

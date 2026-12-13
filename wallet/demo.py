@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from .benefit_comparison import compare_categories
+from .branding import ISSUER_LOGOS, NETWORK_NAMES, network_logo
 
 
 @dataclass(frozen=True)
@@ -18,22 +19,22 @@ class DemoCard:
 
     @property
     def bank_logo(self):
-        return "brands/capital_one.ico" if self.issuer == "capital_one" else ""
+        return ISSUER_LOGOS[self.get_issuer_display()]
 
     @property
     def network_logo(self):
-        return f"brands/{self.network}.svg" if self.network else ""
+        return network_logo(self.network)
 
     def get_issuer_display(self):
         return {"amex": "American Express", "citi": "Citi", "discover": "Discover", "capital_one": "Capital One"}[self.issuer]
 
     def get_network_display(self):
-        return {"mastercard": "Mastercard", "discover": "Discover"}.get(self.network, "")
+        return NETWORK_NAMES.get(self.network, "")
 
 
 def sample_cards():
     return [
-        DemoCard(1, "amex", "Gold Card", "8126", None, Decimal("325")),
+        DemoCard(1, "amex", "Gold Card", "8126", None, Decimal("325"), "amex"),
         DemoCard(2, "citi", "Double Cash", "4307", Decimal("9200"), Decimal("0"), "mastercard"),
         DemoCard(3, "discover", "Discover it Cash Back", "9582", Decimal("1800"), Decimal("0"), "discover"),
         DemoCard(4, "capital_one", "Savor Rewards", "6205", Decimal("6700"), Decimal("0"), "mastercard"),
