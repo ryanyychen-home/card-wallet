@@ -6,12 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}Card Wallet{% endblock %}</title>
+  <link rel="icon" href="{% static 'branding/favicon.ico' %}" sizes="16x16 32x32 48x48" type="image/x-icon">
+  <link rel="icon" href="{% static 'branding/wallet-32.png' %}" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'branding/wallet-180.png' %}" sizes="180x180">
   <link rel="stylesheet" href="{% static 'wallet.css' %}">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header>
-    <a class="brand" href="{% if preview_mode %}{% url 'wallet:preview' %}{% else %}{% url 'wallet:dashboard' %}{% endif %}"><span class="brand-icon" aria-hidden="true">▰</span> Card Wallet</a>
+    <a class="brand" href="{% if preview_mode %}{% url 'wallet:preview' %}{% else %}{% url 'wallet:dashboard' %}{% endif %}"><img class="brand-icon" src="{% static 'branding/wallet-256.png' %}" alt="" width="38" height="38"> Card Wallet</a>
     {% if preview_mode %}
       <nav aria-label="Preview navigation"><a href="{% url 'wallet:preview' %}?tab=wallet">Wallet</a><a href="{% url 'wallet:preview' %}?tab=transactions">Transactions</a><a href="{% url 'wallet:preview' %}?tab=benefits">Benefits</a><a href="{% url 'wallet:preview' %}?tab=statements">Statements</a><span class="username">Demo</span><a href="{% url 'login' %}">Sign In</a></nav>
     {% elif user.is_authenticated %}
