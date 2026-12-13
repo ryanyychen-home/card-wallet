@@ -31,7 +31,7 @@ jobs:
           uv run --no-sync manage.py check
           uv run --no-sync manage.py makemigrations --check --dry-run
       - name: Build production image
-        run: docker build -t "$IMAGE:$GITHUB_SHA" .
+        run: docker build --provenance=false -t "$IMAGE:$GITHUB_SHA" .
       - name: Smoke test production container
         shell: bash
         run: |
