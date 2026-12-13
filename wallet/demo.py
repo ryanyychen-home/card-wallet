@@ -16,6 +16,7 @@ class DemoCard:
     credit_limit: Decimal | None
     annual_fee: Decimal
     network: str = ""
+    next_statement_closing_on: date | None = None
 
     @property
     def bank_logo(self):
@@ -34,10 +35,10 @@ class DemoCard:
 
 def sample_cards():
     return [
-        DemoCard(1, "amex", "Gold Card", "8126", None, Decimal("325"), "amex"),
-        DemoCard(2, "citi", "Double Cash", "4307", Decimal("9200"), Decimal("0"), "mastercard"),
-        DemoCard(3, "discover", "Discover it Cash Back", "9582", Decimal("1800"), Decimal("0"), "discover"),
-        DemoCard(4, "capital_one", "Savor Rewards", "6205", Decimal("6700"), Decimal("0"), "mastercard"),
+        DemoCard(1, "amex", "Gold Card", "8126", None, Decimal("325"), "amex", date(2025, 6, 9)),
+        DemoCard(2, "citi", "Double Cash", "4307", Decimal("9200"), Decimal("0"), "mastercard", date(2025, 6, 17)),
+        DemoCard(3, "discover", "Discover it Cash Back", "9582", Decimal("1800"), Decimal("0"), "discover", date(2025, 6, 22)),
+        DemoCard(4, "capital_one", "Savor Rewards", "6205", Decimal("6700"), Decimal("0"), "mastercard", date(2025, 6, 3)),
     ]
 
 

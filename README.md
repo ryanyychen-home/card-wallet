@@ -11,6 +11,10 @@ Address: **https://cards.uuchen.dev**, deployed through Argo CD from `k8s/`.
 - Username/password login, POST logout, and password changes.
 - Administrator-created accounts; public registration is closed.
 - A private dashboard and card creation/editing, scoped to the signed-in user.
+- Expected statement closing dates inferred from each card's six most recent
+  confirmed statements, with short-month handling and no guess without history.
+- Light/System/Dark appearance controls on every page, including the public
+  preview and sign-in, with a remembered browser preference.
 - Optional last four digits, opening date, annual fee in USD, and a manually
   entered next annual-fee date. The wallet also totals known credit limits.
 - Private PDF statement uploads with initial parsers for common US consumer

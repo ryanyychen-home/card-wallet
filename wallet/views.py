@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Prefetch
+from django.utils import timezone
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -13,7 +14,8 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from .forms import CardForm
 from .demo import preview_context
-from .models import Card, Transaction, MerchantCategoryRule
+from .models import Card, Statement, Transaction, MerchantCategoryRule
+from .statement_schedule import next_statement_closing
 from .spending import CATEGORY_CHOICES, merchant_key, merchant_name, resolved_category, spending_category, spending_summary
 
 
@@ -32,6 +34,15 @@ def dashboard(request):
         annual_fees=Sum("annual_fee"), total_credit_limit=Sum("credit_limit"),
         card_count=Count("pk"), known_limits=Count("credit_limit"),
     )
+    cards = list(cards.prefetch_related(Prefetch(
+        "statements", queryset=Statement.objects.only("card_id", "period_end").order_by("-period_end")[:6],
+        to_attr="recent_statements",
+    )))
+    today = timezone.localdate()
+    for card in cards:
+        card.next_statement_closing_on = next_statement_closing(
+            [statement.period_end for statement in card.recent_statements], today,
+        )
     return render(request, "wallet/dashboard.html", {
         "cards": cards,
         "annual_fees": totals["annual_fees"] or 0,

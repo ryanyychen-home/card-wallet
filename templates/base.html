@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}Card Wallet{% endblock %}</title>
+  <script src="{% static 'theme.js' %}"></script>
   <link rel="icon" href="{% static 'branding/favicon.ico' %}" sizes="16x16 32x32 48x48" type="image/x-icon">
   <link rel="icon" href="{% static 'branding/wallet-32.png' %}" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="{% static 'branding/wallet-180.png' %}" sizes="180x180">
@@ -15,6 +16,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a class="brand" href="{% if preview_mode %}{% url 'wallet:preview' %}{% else %}{% url 'wallet:dashboard' %}{% endif %}"><img class="brand-icon" src="{% static 'branding/wallet-256.png' %}" alt="" width="38" height="38"> Card Wallet</a>
+    <div class="header-actions">
     {% if preview_mode %}
       <nav aria-label="Preview navigation"><a href="{% url 'wallet:preview' %}?tab=wallet">Wallet</a><a href="{% url 'wallet:preview' %}?tab=transactions">Transactions</a><a href="{% url 'wallet:preview' %}?tab=benefits">Benefits</a><a href="{% url 'wallet:preview' %}?tab=statements">Statements</a><a href="{% url 'wallet:what_if_preview' %}">What If</a><span class="username">Demo</span><a href="{% url 'login' %}">Sign In</a></nav>
     {% elif user.is_authenticated %}
@@ -29,6 +31,8 @@
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
       </nav>
     {% endif %}
+    {% include "wallet/_appearance_toggle.html" %}
+    </div>
   </header>
   <main id="main">
     {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
