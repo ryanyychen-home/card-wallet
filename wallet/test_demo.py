@@ -8,9 +8,9 @@ from .models import Card
 class DemoTabsTests(TestCase):
     def test_every_public_tab_has_sample_content_without_database_queries(self):
         expected = {
-            "wallet": "Your sample cards", "transactions": "Harbor Cafe",
-            "benefits": "Capital One Travel credit", "statements": "Saved sample statements",
-            "upload": "demo-december-statement.pdf", "review": "Review sample extraction",
+            "wallet": "Your sample cards", "transactions": "Juniper Kitchen",
+            "benefits": "Monthly dining credit", "statements": "Saved sample statements",
+            "upload": "demo-may-statement.pdf", "review": "Review sample extraction",
         }
         for tab, text in expected.items():
             with self.subTest(tab=tab), self.assertNumQueries(0):
@@ -31,8 +31,16 @@ class DemoTabsTests(TestCase):
 
     def test_demo_filters_only_sample_transactions(self):
         response = self.client.get(reverse("wallet:preview"), {
-            "tab": "transactions", "card": "1", "start_date": "2026-12-01", "end_date": "2026-12-31",
+            "tab": "transactions", "card": "1", "start_date": "2025-05-01", "end_date": "2025-05-31",
         })
-        self.assertEqual(len(response.context["demo_rows"]), 2)
-        self.assertEqual(str(response.context["demo_spending"]), "22.40")
-        self.assertNotContains(response, "Seabreeze Hotel")
+        self.assertEqual(len(response.context["demo_rows"]), 3)
+        self.assertEqual(str(response.context["demo_spending"]), "99.55")
+        self.assertNotContains(response, "Lakeside Hotel")
+
+    def test_demo_wallet_has_a_distinct_mix(self):
+        response = self.client.get(reverse("wallet:preview"))
+        cards = response.context["demo_cards"]
+        self.assertEqual(len(cards), 4)
+        self.assertEqual(len({card.issuer for card in cards}), 4)
+        self.assertContains(response, "Double Cash")
+        self.assertContains(response, "Discover it Cash Back")

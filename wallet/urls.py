@@ -3,9 +3,12 @@ from django.urls import path
 from . import views
 from . import statement_views
 from . import benefit_views
+from . import what_if_views
 
 app_name = "wallet"
 urlpatterns = [
+    path("what-if/", what_if_views.what_if, name="what_if"),
+    path("preview/what-if/", what_if_views.what_if_preview, name="what_if_preview"),
     path("cards/<int:pk>/choice-category/", benefit_views.choice_category, name="choice_category"),
     path("benefits/", benefit_views.benefits, name="benefits"),
     path("cards/<int:pk>/credits/<slug:credit_key>/", benefit_views.credit_balance, name="credit_balance"),

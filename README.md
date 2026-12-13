@@ -24,6 +24,12 @@ Address: **https://cards.uuchen.dev**, deployed through Argo CD from `k8s/`.
 - All-cards/all-months filters, transaction-month filtering, and spending summaries
   computed across all matching records, rather than just the current page.
 - A public, read-only Preview App with fictional sample data only.
+- A private What If page with 21 cards from eight issuer groups, monthly/custom
+  date ranges, source-card filters, reward-category breakdowns, calendar caps,
+  editable point values, and prorated ongoing annual fees. Uses current published
+  earning rules against imported history; excludes welcome offers and benefit
+  credits. Apple Pay, portal booking and selectable-category assumptions are
+  explicit. The public What If preview uses a separate fictional household.
 - SQLite for local development, with initial database migrations.
 - Tests for authentication, ownership isolation, CSRF, PDF extraction, review,
   validation, duplicate imports, and file cleanup.

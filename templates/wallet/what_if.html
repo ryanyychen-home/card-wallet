@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}What If · Card Wallet{% endblock %}
+{% block content %}
+{% if preview_mode %}<p class="notice">Read-only preview · All information below is fictional sample data.</p>{% endif %}
+<p class="eyebrow">EXPLORE YOUR NEXT CARD</p>
+<h1>What If</h1>
+<p class="muted">What would another card earn on the spending you already make? Try {{ catalog_count }} cards with a month or date range.</p>
+<form method="get" id="what-if-filters" class="panel">
+{{ what_if_form.non_field_errors }}
+<div class="metadata-grid">{% for field in what_if_form %}{% if field.name == 'candidate' or field.name == 'card' or field.name == 'month' or field.name == 'start_date' or field.name == 'end_date' %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+<details class="summary-note"{% if what_if_form.errors %} open{% endif %}><summary>Estimation assumptions</summary>
+<div class="metadata-grid">{% for field in what_if_form %}{% if field.name != 'candidate' and field.name != 'card' and field.name != 'month' and field.name != 'start_date' and field.name != 'end_date' %}<div data-scenario-field="{{ field.name }}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}</div>
+<p class="small muted">Point value is an editable estimate, not guaranteed cash back. Cash-back cards use their published cash rate. Portal scenarios assume eligible prepaid bookings where required. Settings apply throughout the modeled period, including earlier spending used for caps.</p>
+</details><noscript><button class="button summary-note" type="submit">Calculate</button></noscript>
+<p class="small muted summary-note">Filters update automatically. Finish typing dates with Enter or by leaving the field. Custom dates replace the month shortcut; both endpoints are included.</p>
+</form>
+{% if candidate %}
+<div class="page-heading summary-note"><div><p class="eyebrow">{{ candidate.issuer }}</p><h2>{{ candidate.name }}</h2><p class="muted">{{ period_start|date:'M j, Y'|default:'No imported dates' }}{% if period_end %} – {{ period_end|date:'M j, Y' }}{% endif %}</p></div><a class="button secondary" href="{{ candidate.source }}" target="_blank" rel="noopener noreferrer">Issuer earning terms ↗</a></div>
+{% if estimate.count %}
+<div class="stats what-if-stats">
+<section class="panel"><p class="eyebrow">ELIGIBLE NET PURCHASES · USD</p><p class="stat">${{ estimate.spend|floatformat:'2g' }}</p></section>
+<section class="panel"><p class="eyebrow">ESTIMATED REWARD VALUE · USD</p><p class="stat">${{ estimate.value|floatformat:'2g' }}</p>{% if not candidate.cash %}<p class="small muted">{{ estimate.units|floatformat:'2g' }} {{ candidate.currency }} at {{ what_if_form.cpp.value }}¢ each</p>{% endif %}</section>
+<section class="panel"><p class="eyebrow">PRORATED ANNUAL FEE · USD</p><p class="stat">${{ estimate.fee|floatformat:'2g' }}</p><p class="small muted">From ${{ candidate.annual_fee|floatformat:'2g' }}/year</p></section>
+<section class="panel"><p class="eyebrow">VALUE AFTER FEE · USD</p><p class="stat">${{ estimate.net|floatformat:'2g' }}</p></section>
+</div>
+<h2>Where the rewards come from</h2>
+<div class="table-scroll"><table><thead><tr><th>Estimated rewards category</th><th>Net spending</th><th>Modeled rate</th>{% if not candidate.cash %}<th>Points / miles</th>{% endif %}<th>Estimated value</th></tr></thead><tbody>{% for row in estimate.categories %}<tr><td>{{ row.name }}<p class="small muted">{{ row.count }} transaction{{ row.count|pluralize }}</p></td><td class="amount">${{ row.spend|floatformat:'2g' }}</td><td>{{ row.rates }}</td>{% if not candidate.cash %}<td>{{ row.units|floatformat:'2g' }}</td>{% endif %}<td class="amount">${{ row.value|floatformat:'2g' }}</td></tr>{% endfor %}</tbody></table></div>
+{% if estimate.monthly|length > 1 %}<h2>Month by month</h2><div class="table-scroll"><table><thead><tr><th>Month</th><th>Net purchases</th><th>Reward value before fees</th></tr></thead><tbody>{% for row in estimate.monthly %}<tr><td>{{ row.month|date:'F Y' }}</td><td class="amount">${{ row.spend|floatformat:'2g' }}</td><td class="amount">${{ row.value|floatformat:'2g' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% else %}<section class="panel empty-state"><h2>No eligible purchases in this period.</h2><p class="muted">Choose another month, date range, or source card.{% if not preview_mode %} Upload statements to include more spending.{% endif %}</p></section>{% endif %}
+<section class="panel summary-note"><h2 class="section-title">How this estimate works</h2>
+<p>{{ candidate.note }}</p>
+<ul class="small muted"><li>Applies today's published ongoing earning rules (checked {{ reviewed_on|date:'M j, Y' }}) to historical spending, as if those purchases used this card. This is a scenario, not a reconstruction of past issuer rewards.</li><li>Uses your saved merchant categories, refined conservatively by recognizable merchants. Superstores and wholesale clubs are separated from supermarkets. Merchant codes, location and acceptance cannot be confirmed from statement text; U.S. eligibility is assumed.</li><li>Repayments, fees, interest, and recognizable cash-equivalent/housing payments earn no modeled rewards. Refunds subtract estimated rewards; matching original purchase tiers and issuer rounding can differ. Other statement credits may not be purchase refunds.</li><li>Annual/quarterly caps reset on calendar boundaries. {% if what_if_form.cap_history.value == 'imported' %}Earlier imported spending in the selected source consumes cap headroom ({{ estimate.prior_count }} earlier purchase/refund rows processed). Missing earlier statements can overestimate headroom.{% else %}Caps start unused at the beginning of this range; earlier spending is ignored.{% endif %}</li><li>Annual fee is spread by actual calendar days in the selected period, accounting for leap years. The issuer charges its actual fee separately. Welcome offers, statement/partner credits, anniversary bonuses, relationship bonuses, merchant offers, housing rewards and interest costs are excluded.</li><li>This analysis is read-only. It does not add a card or change saved transactions.</li></ul>
+{% if estimate.excluded %}<details><summary>Excluded activity</summary><ul class="small muted">{% for row in estimate.excluded %}<li>{{ row.name }}: ${{ row.amount|floatformat:'2g' }}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+{% endif %}
+<script src="{% static 'date-commit.js' %}" defer></script><script src="{% static 'what-if.js' %}" defer></script>
+{% endblock %}
