@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!uv.lock
+!manage.py
+!accounts/**
+!config/**
+!wallet/**
+!templates/**
+!static/**
+**/__pycache__/**
+**/*.pyc

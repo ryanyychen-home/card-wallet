@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Upload a statement · Card Wallet{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  <a class="back-link" href="{% url 'wallet:statements' %}">← Statements</a>
+  <p class="eyebrow">1 · UPLOAD / 2 · REVIEW / 3 · SAVE</p>
+  <h1>Bring in your statements.</h1>
+  <p class="muted">Select one or more PDFs for the same card. Closing dates are read from each statement automatically. You will review each statement before saving its transactions.</p>
+  {% if form.fields.card.queryset.exists %}
+  <form method="post" enctype="multipart/form-data" class="stack">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p>{{ form.card.errors }}{{ form.card.label_tag }}{{ form.card }}</p>
+    <p>{{ form.pdf.errors }}{{ form.pdf.label_tag }}{{ form.pdf }}<span class="helptext">{{ form.pdf.help_text }}</span></p>
+    <p>{{ form.pdf_password.errors }}{{ form.pdf_password.label_tag }}{{ form.pdf_password }}<span class="helptext">{{ form.pdf_password.help_text }}</span></p>
+    <details {% if form.closing_date.errors or form.closing_date.value %}open{% endif %} class="date-fallback">
+      <summary>Closing date could not be read?</summary>
+      <p>{{ form.closing_date.errors }}{{ form.closing_date.label_tag }}{{ form.closing_date }}<span class="helptext">{{ form.closing_date.help_text }}</span></p>
+    </details>
+    <button class="button" type="submit">Extract and preview statements</button>
+  </form>
+  {% else %}
+  <p>Add a card before uploading its statement.</p>
+  <a class="button" href="{% url 'wallet:card_add' %}">Add a card</a>
+  {% endif %}
+  <div class="account-note"><p>Processing stays on this server. The PDF is stored privately while you review it, then deleted when you save or cancel. Unfinished previews expire after 24 hours and are removed by cleanup.</p></div>
+</section>
+{% endblock %}

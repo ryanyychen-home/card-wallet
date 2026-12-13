@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Card Wallet{% endblock %}
+{% block content %}
+<section class="panel auth-panel">
+  <p class="eyebrow">YOUR PRIVATE WALLET</p>
+  <h1>Welcome back.</h1>
+  <p class="muted">Sign in to manage your cards.</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <div class="login-actions">
+      <button class="button" type="submit">Sign In</button>
+      <a class="button secondary" href="{% url 'wallet:preview' %}">Preview App</a>
+    </div>
+  </form>
+  <div class="account-note">
+    <p>Accounts are created by the administrator.</p>
+    <p>Public registration is closed.</p>
+  </div>
+</section>
+{% endblock %}

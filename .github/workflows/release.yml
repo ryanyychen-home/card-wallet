@@ -1,0 +1,74 @@
+name: Verify and deploy Card Wallet
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'k8s/**']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: card-wallet-release-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  IMAGE: ghcr.io/ryanyychen-home/card-wallet
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.15'
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Tests and schema checks
+        env:
+          DJANGO_DEBUG: 'true'
+        run: |
+          uv run --no-sync manage.py test --noinput
+          uv run --no-sync manage.py check
+          uv run --no-sync manage.py makemigrations --check --dry-run
+      - name: Build production image
+        run: docker build -t "$IMAGE:$GITHUB_SHA" .
+      - name: Smoke test production container
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DJANGO_SECRET_KEY="$(openssl rand -hex 48)"
+          export METRICS_BEARER_TOKEN="$(openssl rand -hex 32)"
+          trap 'docker rm -f card-wallet-check >/dev/null 2>&1 || true; docker volume rm card-wallet-check >/dev/null 2>&1 || true' EXIT
+          docker volume create card-wallet-check
+          common=(--read-only --tmpfs /tmp:rw,size=128m --cap-drop ALL --security-opt no-new-privileges -v card-wallet-check:/data -e DJANGO_SECRET_KEY -e METRICS_BEARER_TOKEN -e DJANGO_ALLOWED_HOSTS=localhost -e DJANGO_TRUST_PROXY_SSL=true)
+          docker run --rm "${common[@]}" "$IMAGE:$GITHUB_SHA" uv run --no-sync manage.py migrate --noinput
+          docker run -d --name card-wallet-check -p 127.0.0.1:8081:8000 "${common[@]}" "$IMAGE:$GITHUB_SHA"
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://localhost:8081/healthz | grep -q '^ok'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'X-Forwarded-Proto: https' http://localhost:8081/)" = 302
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:8081/accounts/login/ | grep -q 'Sign In'
+          curl -fsS -H 'X-Forwarded-Proto: https' http://localhost:8081/static/wallet.css >/dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/metrics)" = 401
+          curl -fsS -H "Authorization: Bearer $METRICS_BEARER_TOKEN" http://localhost:8081/metrics | grep -q 'card_wallet_http_requests_total'
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish image
+        if: github.event_name != 'pull_request'
+        run: docker push "$IMAGE:$GITHUB_SHA"
+      - name: Pin image for Argo CD
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then exit 0; fi
+          sed -i "s/newTag: .*/newTag: $GITHUB_SHA/" k8s/kustomization.yaml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add k8s/kustomization.yaml
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Deploy Card Wallet ${GITHUB_SHA:0:12} [skip ci]"
+          git push origin HEAD:main

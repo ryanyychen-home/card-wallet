@@ -1,0 +1,1 @@
+{% if draft.identity_warnings %}<div class="warning-text" role="status"><strong>Card mismatch · Individual confirmation required</strong>{% for warning in draft.identity_warnings %}<p class="small">{{ warning }}</p>{% endfor %}</div>{% endif %}

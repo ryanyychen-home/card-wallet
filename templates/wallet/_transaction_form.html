@@ -1,0 +1,8 @@
+<tr class="transaction-row">
+  <td>{{ row.transaction_date.errors }}<label class="sr-only" for="{{ row.transaction_date.id_for_label }}">Transaction date</label>{{ row.transaction_date }}</td>
+  <td>{{ row.posted_date.errors }}<label class="sr-only" for="{{ row.posted_date.id_for_label }}">Posted date</label>{{ row.posted_date }}</td>
+  <td>{{ row.description.errors }}<label class="sr-only" for="{{ row.description.id_for_label }}">Merchant or description</label>{{ row.description }}{{ row.non_field_errors }}</td>
+  <td>{{ row.kind.errors }}<label class="sr-only" for="{{ row.kind.id_for_label }}">Transaction type</label>{{ row.kind }}</td>
+  <td>{{ row.amount.errors }}<label class="sr-only" for="{{ row.amount.id_for_label }}">Amount in USD</label>{{ row.amount }}</td>
+  <td><label class="checkbox-label">{{ row.DELETE }}<span>Exclude</span></label></td>
+</tr>

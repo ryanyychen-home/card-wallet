@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Statements · Card Wallet{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">YOUR UPLOADS</p><h1>Statements</h1><p class="muted">Upload and confirm statements. Browse your saved activity in <a href="{% url 'wallet:transactions' %}">Transactions</a>.</p></div>
+  <a class="button" href="{% url 'wallet:statement_upload' %}">+ Upload statement</a>
+</div>
+{% if drafts %}
+<section aria-labelledby="drafts-heading"><div class="page-heading table-heading"><h2 id="drafts-heading">Waiting for your review</h2><a class="button" href="{% url 'wallet:statement_confirm_all' %}">Confirm all uploaded statements</a></div>
+  <div class="panel list-panel">
+    {% for draft in drafts %}<div class="statement-item"><div><strong>{% include "wallet/_card_identity.html" with identity_card=draft.card %}</strong><p class="small muted">Closing {{ draft.extracted.period_end }} · Expires {{ draft.expires_at|date:"M j, g:i A" }}</p>{% include "wallet/_identity_warnings.html" %}</div><a href="{% url 'wallet:statement_review' draft.pk %}">Continue review →</a></div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+<h2>Saved statements</h2>
+<form method="get" action="{% url 'wallet:statements' %}" class="panel card-selector" id="statement-filters">
+  <div class="card-selector-controls"><div class="filter-field">
+    <label for="statement-card">Card</label><select id="statement-card" name="card"><option value="">All cards</option>{% for option in cards %}<option value="{{ option.pk }}"{% if card.pk == option.pk %} selected{% endif %}>{{ option.get_issuer_display }} · {{ option.name }}{% if option.last_four %} · •••• {{ option.last_four }}{% endif %}</option>{% endfor %}</select>
+  </div><noscript><button class="button" type="submit">Apply filter</button></noscript></div>
+</form>
+{% if statements %}
+<div class="panel list-panel">
+  {% for statement in statements %}
+  <div class="statement-item"><div><strong>{% include "wallet/_card_identity.html" with identity_card=statement.card %}</strong><p class="small muted">{{ statement.period_start|date:"M j, Y" }} – {{ statement.period_end|date:"M j, Y" }}</p></div><a href="{% url 'wallet:card_transactions' statement.card_id %}">View card transactions →</a></div>
+  {% endfor %}
+</div>
+{% else %}
+{% if card %}<section class="panel empty-state"><h3>No saved statements for this card.</h3><p><a href="{% url 'wallet:statements' %}">Show all cards</a> · <a href="{% url 'wallet:statement_upload' %}?card={{ card.pk }}">Upload statements for this card</a></p></section>{% else %}
+<section class="panel empty-state"><h3>Your history starts here.</h3><p class="muted">Upload a PDF, review its transactions, and save the records to your wallet.</p><a class="button secondary" href="{% url 'wallet:statement_upload' %}">Upload your first statement</a></section>
+{% endif %}
+{% endif %}
+<script src="{% static 'transaction-filters.js' %}" defer></script>
+{% endblock %}

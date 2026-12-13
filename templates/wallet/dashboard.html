@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">MY WALLET</p><h1>A little more organized.</h1><p class="muted">Keep your cards and annual fees in view.</p></div>
+  <a class="button" href="{% url 'wallet:card_add' %}">+ Add a card</a>
+</div>
+<div class="stats">
+  <section class="panel"><p class="eyebrow">CARDS IN YOUR WALLET</p><p class="stat">{{ cards|length }}</p></section>
+  <section class="panel"><p class="eyebrow">TOTAL CREDIT LIMIT · USD</p><p class="stat">${{ total_credit_limit|floatformat:"2g" }}</p>{% if missing_credit_limits %}<p class="small muted">{{ missing_credit_limits }} card{{ missing_credit_limits|pluralize }} without a limit set.</p>{% endif %}</section>
+  <section class="panel"><p class="eyebrow">ANNUAL FEES · USD</p><p class="stat">${{ annual_fees|floatformat:2 }}</p></section>
+</div>
+<section aria-labelledby="cards-heading">
+  <h2 id="cards-heading">Your cards</h2>
+  {% if cards %}
+  <div class="card-grid">
+    {% for card in cards %}
+    <article class="panel wallet-card">
+      <div class="card-top"><span class="issuer">{{ card.get_issuer_display }}</span><span class="card-symbol" aria-hidden="true">▰</span></div>
+      <h3>{% include "wallet/_card_identity.html" with identity_card=card %}</h3>
+      <dl>
+        <div><dt>Credit limit</dt><dd>{% if card.credit_limit != None %}${{ card.credit_limit|floatformat:"2g" }}{% else %}Not set{% endif %}</dd></div>
+        <div><dt>Opened</dt><dd>{{ card.opened_on|date:"M j, Y"|default:"Not set" }}</dd></div>
+        <div><dt>Annual fee</dt><dd>${{ card.annual_fee }}</dd></div>
+        <div><dt>Next fee expected</dt><dd>{% if card.annual_fee %}{{ card.next_annual_fee_on|date:"M j, Y"|default:"Awaiting statement" }}{% else %}No annual fee{% endif %}</dd></div>
+      </dl>
+      <a class="edit-link" href="{% url 'wallet:card_edit' card.pk %}" aria-label="Edit {{ card.name }}">Edit card →</a>
+      <a class="edit-link import-link" href="{% url 'wallet:statement_upload' %}?card={{ card.pk }}">Upload statement →</a>
+      <a class="edit-link import-link" href="{% url 'wallet:card_transactions' card.pk %}">View transactions →</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel empty-state">
+    <span class="empty-icon" aria-hidden="true">▰</span>
+    <h3>Start with your first card.</h3>
+    <p class="muted">Add a Bank of America, Chase, or Capital One card.</p>
+    <a href="{% url 'wallet:card_add' %}" class="button secondary">Add a card</a>
+  </div>
+  {% endif %}
+</section>
+<aside class="up-next"><p class="eyebrow">YOUR STATEMENTS</p><p><a href="{% url 'wallet:statements' %}">Review and import statements</a> from Bank of America, Chase, and Capital One. Recurring charges, benefits, and rewards planning are next.</p></aside>
+{% endblock %}

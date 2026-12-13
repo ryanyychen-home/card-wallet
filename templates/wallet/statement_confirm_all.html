@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Confirm uploaded statements · Card Wallet{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'wallet:statements' %}">← Statements</a>
+<p class="eyebrow">SAVE TO YOUR WALLET</p>
+<h1>Confirm all uploaded statements</h1>
+{% if drafts %}
+<p>You are about to save <strong>{{ drafts|length }} statement{{ drafts|length|pluralize }}</strong> containing <strong>{{ transaction_count }} transaction{{ transaction_count|pluralize }}</strong>, without opening each review.</p>
+<p class="muted">This includes all pending uploads in your account shown below, across cards and batches. The original PDFs will be deleted after each successful save. Statements that need corrections or duplicate an existing period will stay in the review queue.</p>
+<div class="panel list-panel">
+{% for draft in drafts %}<div class="statement-item"><div><strong>{% include "wallet/_card_identity.html" with identity_card=draft.card %}</strong><p class="small muted">Closing {{ draft.extracted.period_end }} · {{ draft.extracted.rows|length }} transactions{% if draft.extracted.warnings %} · {{ draft.extracted.warnings|length }} extraction warning{{ draft.extracted.warnings|length|pluralize }}{% endif %}</p>{% include "wallet/_identity_warnings.html" %}</div><a href="{% url 'wallet:statement_review' draft.pk %}">Review individually →</a></div>{% endfor %}
+</div>
+<form method="post" class="stack">
+  {% csrf_token %}
+  <input type="hidden" name="selection" value="{{ selection }}">
+  <p><label class="checkbox-label"><input type="checkbox" name="confirm" value="yes" required><span>Save these statements as extracted and delete their uploaded PDFs.</span></label></p>
+  <div class="actions"><button class="button" type="submit">Confirm all {{ drafts|length }} statements</button><a href="{% url 'wallet:statements' %}">Cancel</a></div>
+</form>
+{% else %}<div class="panel"><p>There are no uploaded statements waiting to be saved.</p><a class="button" href="{% url 'wallet:statement_upload' %}">Upload statements</a></div>{% endif %}
+{% endblock %}

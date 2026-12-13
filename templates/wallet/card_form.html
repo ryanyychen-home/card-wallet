@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{% if editing %}Edit card{% else %}Add a card{% endif %} · Card Wallet{% endblock %}
+{% block content %}
+<section class="panel form-panel">
+  <a href="{% url 'wallet:dashboard' %}" class="back-link">← My wallet</a>
+  <h1>{% if editing %}Edit card{% else %}Add a card{% endif %}</h1>
+  <p class="muted">Save a few details to start tracking your wallet.</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="actions"><button class="button" type="submit">Save card</button><a href="{% url 'wallet:dashboard' %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+.venv/
+.tools/
+.uv-cache/
+.python/
+__pycache__/
+*.py[cod]
+.env
+db.sqlite3*
+private/
+staticfiles/
+.coverage
+htmlcov/
+tmp/
+.local/

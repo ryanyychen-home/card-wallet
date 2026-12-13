@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Statement · Card Wallet{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'wallet:statements' %}">← Statements</a>
+<div class="page-heading"><div><p class="eyebrow">SAVED STATEMENT</p><h1>{{ statement.card.name }}</h1><p class="muted">{{ statement.period_start|date:"M j, Y" }} – {{ statement.period_end|date:"M j, Y" }}</p></div><a class="button secondary" href="{% url 'wallet:statement_upload' %}?card={{ statement.card_id }}">Upload another</a></div>
+<section class="panel"><div class="metadata-grid">
+  <div><p class="eyebrow">OPENING BALANCE</p><p>{% if statement.opening_balance != None %}${{ statement.opening_balance }}{% else %}Not entered{% endif %}</p></div>
+  <div><p class="eyebrow">CLOSING BALANCE</p><p>{% if statement.closing_balance != None %}${{ statement.closing_balance }}{% else %}Not entered{% endif %}</p></div>
+  <div><p class="eyebrow">PAYMENT DUE</p><p>{{ statement.due_date|date:"M j, Y"|default:"Not entered" }}</p></div>
+</div></section>
+<h2>Transactions <span class="muted small">({{ transactions|length }})</span></h2>
+<p class="small muted">USD: positive amounts increase the balance; negative amounts reduce it.</p>
+<div class="table-scroll" role="region" aria-label="Saved transactions" tabindex="0"><table><thead><tr><th scope="col">Date</th><th scope="col">Posted</th><th scope="col">Merchant / description</th><th scope="col">Type</th><th scope="col">Amount · USD</th></tr></thead><tbody>
+{% for row in transactions %}<tr><td>{{ row.transaction_date|date:"M j, Y" }}</td><td>{{ row.posted_date|date:"M j, Y"|default:"—" }}</td><td>{{ row.description }}</td><td>{{ row.get_kind_display }}</td><td class="amount">${{ row.amount }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

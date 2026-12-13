@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Benefits · Card Wallet{% endblock %}
+{% block content %}
+<p class="eyebrow">MAKE THE MOST OF YOUR WALLET</p>
+<h1>Benefits</h1>
+<p class="muted">Category bonuses and credits for your cards, together in one place.</p>
+<h2>Credits & redeemable benefits</h2>
+<p class="small muted">Credits default to Unused. Mark them partly or fully used, and set an expiration date if known. Usage stays as marked until you change it. Select Unused and update the expiry when your issuer renews a benefit.</p>
+{% if credits %}<div class="table-scroll"><table class="benefit-list"><thead><tr><th>Benefit</th><th>Allowance</th><th>Usage</th><th>Remaining</th></tr></thead><tbody>
+{% for credit in credits %}<tr id="credit-{{ credit.card.pk }}-{{ credit.key }}">
+  <td><strong>{{ credit.name }}</strong><p class="small benefit-card">{% include "wallet/_card_identity.html" with identity_card=credit.card %}</p><details class="small"><summary>Details & terms</summary><p>{{ credit.kind }} · {{ credit.frequency }}. {{ credit.details }}</p><p><a href="{{ credit.source }}" target="_blank" rel="noopener noreferrer">Issuer terms ↗</a> · <a href="{% url 'wallet:credit_balance' credit.card.pk credit.key %}">Edit allowance or dates</a></p>{% if credit.current and not credit.manual_reset %}<p>Tracked period: {{ credit.state.period_start|date:'M j, Y' }} – {{ credit.state.period_end|date:'M j, Y' }}. Quick usage changes switch to manual reset.</p>{% endif %}</details></td>
+  <td>${{ credit.allowance|floatformat:'2g' }}<p class="small muted">{{ credit.frequency }}</p></td>
+  <td><form method="post" action="{% url 'wallet:credit_balance' credit.card.pk credit.key %}" class="benefit-usage" data-benefit-usage>{% csrf_token %}
+    <label class="sr-only" for="usage-{{ credit.card.pk }}-{{ credit.key }}">Usage for {{ credit.card.name }} {{ credit.name }}</label>
+    <select id="usage-{{ credit.card.pk }}-{{ credit.key }}" name="usage_status" required><option value="unused"{% if credit.usage == 'unused' %} selected{% endif %}>Unused</option><option value="partial"{% if credit.usage == 'partial' %} selected{% endif %}>Partly used</option><option value="full"{% if credit.usage == 'full' %} selected{% endif %}>Fully used</option></select>
+    <label class="small expiry-label" for="expiry-{{ credit.card.pk }}-{{ credit.key }}">{{ credit.date_label }}</label><span class="expiry-na"{% if not credit.date_na %} hidden{% endif %}>N/A</span><input id="expiry-{{ credit.card.pk }}-{{ credit.key }}" type="date" name="expires_on" value="{{ credit.expires_on|date:'Y-m-d' }}"{% if credit.automatic_expiry %} readonly{% endif %}{% if credit.date_na %} hidden{% endif %}>
+    {% if credit.entry %}<div class="entry-used-date"{% if credit.usage == 'unused' %} hidden{% endif %}><label class="small expiry-label" for="used-on-{{ credit.card.pk }}-{{ credit.key }}">Used on · defaults to today</label><input type="date" id="used-on-{{ credit.card.pk }}-{{ credit.key }}" name="used_on" value="{{ credit.used_on|date:'Y-m-d' }}"></div>{% endif %}
+    <div class="partial-fields"><label for="used-{{ credit.card.pk }}-{{ credit.key }}" class="small">Amount used · USD</label><input id="used-{{ credit.card.pk }}-{{ credit.key }}" type="number" name="used_amount" step="0.01" min="0" max="{{ credit.allowance }}"{% if credit.current %} value="{{ credit.state.used_amount }}"{% endif %}><button class="button secondary" type="submit">Save usage</button></div>
+    <noscript><button class="button secondary" type="submit">Save status</button></noscript>
+    <small class="usage-status small muted" role="status" aria-live="polite"></small>
+  </form></td>
+  <td class="benefit-remaining"><strong>${{ credit.remaining|floatformat:'2g' }}</strong>{% if credit.expired %}<p class="small muted">Expired</p>{% elif credit.inactive %}<p class="small muted">Outside tracked period</p>{% endif %}{% if credit.forfeited %}<p class="small muted">Unused promo value forfeited</p>{% endif %}</td>
+</tr>{% endfor %}
+</tbody></table></div>{% else %}<section class="panel"><p>No fixed recurring credits are listed for the recognized cards in your wallet.</p></section>{% endif %}
+<h2>Bonuses by category</h2>
+<form method="get" id="benefit-comparison-filters" class="panel comparison-filters">
+<label for="category-search">Look up a category</label><input type="search" id="category-search" name="category" value="{{ category_search }}" placeholder="Dining, groceries, travel…" maxlength="100">
+<details class="small"><summary>Point values & comparison assumptions</summary><p>Cash-back percentages are exact published rates. ≈ percentages estimate points/miles at the values below; they are not guaranteed cash back. Defaults are 1¢ each. Caps, membership, and merchant eligibility still apply. Ties prefer unconditional cash back, then card name.</p><div class="metadata-grid">{{ valuation_form.as_p }}</div><noscript><button type="submit" class="button secondary">Update comparison</button></noscript></details>
+</form>
+<p class="small muted">One top card per category. Click a category to compare your other cards. Estimated returns use {{ valuation_form.chase_cpp.value }}¢ per Chase point and {{ valuation_form.capital_one_cpp.value }}¢ per Capital One mile.</p>
+{% if category_comparisons %}<div class="table-scroll"><table class="category-comparisons"><thead><tr><th>Category · click to compare</th><th>Top card</th><th>Return</th><th>Conditions</th></tr></thead><tbody>
+{% for category in category_comparisons %}<tr class="category-winner" data-category="{{ category.name|lower }}"><td><button type="button" class="text-button category-toggle" aria-expanded="false" aria-controls="category-details-{{ forloop.counter }}">{{ category.name }} <span aria-hidden="true">▸</span></button></td><td>{% include "wallet/_card_identity.html" with identity_card=category.winner.card %}</td><td class="benefit-rate">{% if category.winner.estimated %}≈{% endif %}{{ category.winner.percentage_label }}%<p class="small muted">{{ category.winner.rate }}</p></td><td class="small">{{ category.winner.detail }} <a href="{{ category.winner.source }}" target="_blank" rel="noopener noreferrer">Terms ↗</a></td></tr>
+<tr id="category-details-{{ forloop.counter }}" class="category-details" hidden><td colspan="4"><p class="small"><strong>{{ category.name }} · All your cards</strong></p><table><thead><tr><th>Card</th><th>Earn</th><th>Return</th><th>Conditions</th></tr></thead><tbody>{% for row in category.cards %}<tr><td>{% include "wallet/_card_identity.html" with identity_card=row.card %}</td><td class="benefit-rate">{{ row.rate }}</td><td>{% if row.estimated %}≈{% endif %}{{ row.percentage_label }}%</td><td class="small">{{ row.detail }} <a href="{{ row.source }}" target="_blank" rel="noopener noreferrer">Terms ↗</a></td></tr>{% endfor %}</tbody></table></td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+<p id="category-no-results" class="small muted" hidden>No categories match your search.</p>
+<h2>Card details & eligibility</h2>
+{% for item in profiles %}<section class="panel benefit-note"><h3>{% include "wallet/_card_identity.html" with identity_card=item.card %}</h3>{% if item.profile %}<p class="small">{{ item.profile.note }}</p><a class="small" href="{{ item.profile.note_source|default:item.profile.source }}" target="_blank" rel="noopener noreferrer">Issuer benefit details ↗</a>{% else %}<p class="muted">This card does not have a verified benefits profile yet.</p>{% endif %}</section>{% empty %}<p><a href="{% url 'wallet:card_add' %}">Add a card</a> to see its benefits.</p>{% endfor %}
+<p class="small muted summary-note">Published sources checked {{ reviewed_on|date:'M j, Y' }}. Verify your account's eligibility, activation requirements, allowance, and reset dates with the issuer.</p>
+<script src="{% static 'benefit-usage.js' %}" defer></script>
+<script src="{% static 'benefit-comparison.js' %}" defer></script>
+{% endblock %}

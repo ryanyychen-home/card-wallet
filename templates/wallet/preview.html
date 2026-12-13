@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Preview · Card Wallet{% endblock %}
+{% block content %}
+<p class="notice">Read-only preview · All information below is fictional sample data.</p>
+<div class="page-heading">
+  <div><p class="eyebrow">MY WALLET</p><h1>A little more organized.</h1><p class="muted">A private home for your cards and statements.</p></div>
+  <a class="button" href="{% url 'login' %}">Sign In</a>
+</div>
+<div class="stats">
+  <section class="panel"><p class="eyebrow">SAMPLE CARDS</p><p class="stat">3</p></section>
+  <section class="panel"><p class="eyebrow">SAMPLE ANNUAL FEES · USD</p><p class="stat">$190.00</p></section>
+</div>
+<h2>Your cards</h2>
+<div class="card-grid">
+  <article class="panel wallet-card"><p class="issuer">Bank of America</p><h3>Everyday card</h3><p class="digits">•••• 1001</p><dl><div><dt>Annual fee</dt><dd>$0.00</dd></div></dl></article>
+  <article class="panel wallet-card"><p class="issuer">Chase</p><h3>Travel card</h3><p class="digits">•••• 2002</p><dl><div><dt>Annual fee</dt><dd>$95.00</dd></div></dl></article>
+  <article class="panel wallet-card"><p class="issuer">Capital One</p><h3>Rewards card</h3><p class="digits">•••• 3003</p><dl><div><dt>Annual fee</dt><dd>$95.00</dd></div></dl></article>
+</div>
+<h2>Statement imports</h2>
+<section class="panel"><p>Upload a statement, review the extracted transactions, and save the records to your private wallet.</p><p class="muted small">Sign in with an administrator-created account to use your own data.</p></section>
+{% endblock %}

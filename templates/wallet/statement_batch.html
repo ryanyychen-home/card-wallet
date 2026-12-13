@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Upload results · Card Wallet{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">BATCH UPLOAD</p><h1>Ready for a closer look.</h1><p class="muted">{{ card.get_issuer_display }} · {{ card.name }} · {{ ready_count }} statement{{ ready_count|pluralize }} ready{% if error_count %}, {{ error_count }} file{{ error_count|pluralize }} need{{ error_count|pluralize:"s," }} attention{% endif %}.</p></div><a class="button secondary" href="{% url 'wallet:statement_upload' %}?card={{ card.pk }}">Upload more</a></div>
+<p class="notice">Each closing date was read separately. Review and confirm each statement to save transactions and delete its PDF. Successful previews are also available in Statements.</p>
+{% if ready_count %}<p><a class="button" href="{% url 'wallet:statement_confirm_all' %}">Confirm all uploaded statements</a></p>{% endif %}
+<div class="panel list-panel">
+{% for result in results %}
+  <div class="statement-item"><div><strong class="upload-filename">{{ result.filename }}</strong>
+  {% if result.error %}<p class="small warning-text">{{ result.error }}</p><p class="small muted">No new preview or transactions were created for this file.</p>
+  {% else %}<p class="small muted">Closing {{ result.draft.extracted.period_end }} · {{ result.draft.extracted.rows|length }} transactions · Ready for review</p>{% endif %}</div>
+  {% if result.draft %}{% include "wallet/_identity_warnings.html" with draft=result.draft %}<a href="{% url 'wallet:statement_review' result.draft.pk %}">Review statement →</a>{% endif %}</div>
+{% endfor %}
+</div>
+<p><a href="{% url 'wallet:statements' %}">View all statements and previews →</a></p>
+{% endblock %}

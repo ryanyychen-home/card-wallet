@@ -1,0 +1,33 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Card Wallet{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'wallet.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <a class="brand" href="{% url 'wallet:dashboard' %}"><span class="brand-icon" aria-hidden="true">▰</span> Card Wallet</a>
+    {% if user.is_authenticated %}
+      <nav aria-label="Account">
+        <a href="{% url 'wallet:dashboard' %}">Wallet</a>
+        <a href="{% url 'wallet:transactions' %}">Transactions</a>
+        <a href="{% url 'wallet:benefits' %}">Benefits</a>
+        <a href="{% url 'wallet:statements' %}">Statements</a>
+        <span class="username">{{ user.username }}</span>
+        <a href="{% url 'password_change' %}">Password</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Sign out</button></form>
+      </nav>
+    {% endif %}
+  </header>
+  <main id="main">
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Card Wallet <span aria-hidden="true">·</span> Your cards, in one place.</footer>
+</body>
+</html>

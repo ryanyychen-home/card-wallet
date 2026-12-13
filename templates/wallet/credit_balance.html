@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Update credit balance · Card Wallet{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'wallet:benefits' %}">← Benefits</a>
+<section class="panel form-panel">
+<p class="small">{% include "wallet/_card_identity.html" with identity_card=card %}</p>
+<h1>{{ credit.name }}</h1>
+<p class="muted">{{ credit.kind }} · {{ credit.frequency }}</p>
+<p class="small">{{ credit.details }}</p>
+<p class="small">Enter the allowance, usage, and benefit dates shown by your issuer. Enter 0 used only if you have verified the credit is unused. Saving replaces the previously tracked period for this credit.</p>
+<form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<div class="actions"><button class="button" type="submit">Save balance</button><a href="{% url 'wallet:benefits' %}">Cancel</a></div></form>
+</section>
+{% endblock %}

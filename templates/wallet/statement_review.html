@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Review statement · Card Wallet{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'wallet:statements' %}">← Statements and review queue</a>
+<div class="page-heading"><div><p class="eyebrow">1 · UPLOAD / 2 · REVIEW / 3 · SAVE</p><h1>Check the details.</h1><p class="muted">{% include "wallet/_card_identity.html" with identity_card=draft.card %}</p></div></div>
+<p class="notice">Compare these rows with your original PDF. You can correct values, exclude rows, or add missing transactions. No transactions have been saved yet.</p>
+{% if not draft.extracted.card_identity.last_fours and not draft.extracted.card_identity.products %}<p class="small muted">No recognizable card product or account ending was extracted. The selected card association has not been verified.</p>{% endif %}
+{% if identity_warnings %}<div class="warning" role="alert"><strong>Selected card may not match this statement</strong><ul>{% for warning in identity_warnings %}<li>{{ warning }}</li>{% endfor %}</ul><p>Cancel and upload for the correct card, or confirm the association below if these are older or replacement card details.</p></div>{% endif %}
+{% if draft.extracted.warnings %}<div class="warning" role="status"><strong>Review needed</strong><ul>{% for warning in draft.extracted.warnings %}<li>{{ warning }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" id="statement-review" class="stack">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <section class="panel"><h2 class="section-title">Statement details</h2>
+    <p class="small muted">{% if draft.extracted.closing_date_source == 'manual' %}A manual closing-date fallback was used. Please check it against the PDF.{% else %}The closing date was extracted from your statement. You can correct it below.{% endif %}</p>
+    <div class="metadata-grid">
+    {% for field in form %}{% if field.name != 'reviewed' and field.name != 'identity_confirmed' %}<div>{{ field.errors }}{{ field.label_tag }}{{ field }}</div>{% endif %}{% endfor %}
+    </div>
+  </section>
+  <div class="page-heading table-heading"><h2>Transactions</h2><button type="button" id="add-transaction" class="button secondary">+ Add transaction</button></div>
+  <p class="small muted">USD: purchases, fees, and interest are positive. Payments and refunds are negative. Dates without a year were inferred from the statement period.</p>
+  {{ formset.management_form }}
+  {{ formset.non_form_errors }}
+  <div class="table-scroll" role="region" aria-label="Editable transactions" tabindex="0">
+    <table class="review-table"><thead><tr><th scope="col">Transaction date</th><th scope="col">Posted date</th><th scope="col">Merchant / description</th><th scope="col">Type</th><th scope="col">Amount · USD</th><th scope="col">Exclude</th></tr></thead><tbody id="transaction-rows">
+    {% for row in formset %}{% include "wallet/_transaction_form.html" with row=row %}{% endfor %}
+    </tbody></table>
+  </div>
+  <template id="transaction-template">{% include "wallet/_transaction_form.html" with row=formset.empty_form %}</template>
+  <div class="review-confirm">
+    {% if identity_warnings %}{{ form.identity_confirmed.errors }}<label class="checkbox-label">{{ form.identity_confirmed }}<span>{{ form.identity_confirmed.label }}</span></label>{% endif %}
+    {{ form.reviewed.errors }}<label class="checkbox-label">{{ form.reviewed }}<span>{{ form.reviewed.label }}</span></label>
+    <p class="small muted">Saving deletes the uploaded PDF and keeps only structured records. Your local copy is unaffected.</p>
+    <button class="button" type="submit">Save transactions and delete PDF</button>
+  </div>
+</form>
+<form method="post" action="{% url 'wallet:statement_cancel' draft.pk %}" class="cancel-import">{% csrf_token %}<button class="text-button" type="submit">Cancel import and delete PDF</button></form>
+<script src="{% static 'statement-review.js' %}" defer></script>
+{% endblock %}
